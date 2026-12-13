@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["approve", "comment", "request_changes"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "category": { "type": "string" },
+          "location": { "type": "string" },
+          "issue": { "type": "string" },
+          "evidence": { "type": "string" },
+          "suggested_fix": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "severity",
+          "category",
+          "location",
+          "issue",
+          "evidence",
+          "suggested_fix"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "checked_areas": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verification_gaps": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": [
+    "verdict",
+    "summary",
+    "findings",
+    "checked_areas",
+    "verification_gaps"
+  ],
+  "additionalProperties": false
+}

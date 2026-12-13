@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["sound", "needs_revision", "high_risk"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "strongest_elements": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "objections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "major", "minor"]
+          },
+          "claim": { "type": "string" },
+          "evidence": { "type": "string" },
+          "impact": { "type": "string" },
+          "mitigation_or_probe": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "severity",
+          "claim",
+          "evidence",
+          "impact",
+          "mitigation_or_probe"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "blind_spots": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "recommended_experiments": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "alternative_approach": {
+      "type": ["string", "null"]
+    }
+  },
+  "required": [
+    "verdict",
+    "summary",
+    "strongest_elements",
+    "objections",
+    "blind_spots",
+    "recommended_experiments",
+    "alternative_approach"
+  ],
+  "additionalProperties": false
+}

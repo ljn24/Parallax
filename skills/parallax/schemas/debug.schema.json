@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["fixed", "diagnosed_only", "blocked"]
+    },
+    "reproduced": {
+      "type": "boolean"
+    },
+    "reproduction_command": {
+      "type": ["string", "null"]
+    },
+    "hypotheses_tested": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hypothesis": { "type": "string" },
+          "probe": { "type": "string" },
+          "outcome": {
+            "type": "string",
+            "enum": ["confirmed", "falsified", "inconclusive"]
+          },
+          "evidence": { "type": "string" }
+        },
+        "required": ["hypothesis", "probe", "outcome", "evidence"],
+        "additionalProperties": false
+      }
+    },
+    "confirmed_root_cause": {
+      "type": ["string", "null"]
+    },
+    "fix_summary": {
+      "type": ["string", "null"]
+    },
+    "files_changed": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "regression_test": {
+      "type": ["string", "null"]
+    },
+    "commands_run": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "summary": { "type": "string" }
+        },
+        "required": ["command", "exit_code", "summary"],
+        "additionalProperties": false
+      }
+    },
+    "verification_passed": {
+      "type": "boolean"
+    },
+    "residual_risks": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": [
+    "status",
+    "reproduced",
+    "reproduction_command",
+    "hypotheses_tested",
+    "confirmed_root_cause",
+    "fix_summary",
+    "files_changed",
+    "regression_test",
+    "commands_run",
+    "verification_passed",
+    "residual_risks"
+  ],
+  "additionalProperties": false
+}
