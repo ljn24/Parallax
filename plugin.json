@@ -1,11 +1,11 @@
 {
   "name": "parallax",
   "displayName": "Parallax",
-  "description": "Dual-brain collaboration between Antigravity (architect & independent reviewer) and OpenAI Codex CLI (principal engineer & stress-tester) across five structured modes with zero repository pollution.",
+  "description": "Dual-brain collaboration between Antigravity (architect & independent reviewer) and OpenAI Codex CLI (principal engineer, independent co-designer & stress-tester) across five structured modes with zero repository pollution.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "/parallax init — auto-update Codex CLI, verify auth, and pick your default model and reasoning effort",
-    "/parallax design — dialectically co-design and stress-test an architecture or research plan",
+    "/parallax design — double-blind co-design, cross-pollinate ideas, and stress-test an architecture or research plan",
     "/parallax review — run an independent dual-perspective audit on uncommitted changes"
   ],
   "author": {

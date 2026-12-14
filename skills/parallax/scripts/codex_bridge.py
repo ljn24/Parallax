@@ -1221,6 +1221,22 @@ def check_role_semantics(role: str, data: Any) -> List[str]:
             warnings.append("Fix reported with verification_passed=false")
     if role == "preflight" and data.get("verdict") == "blocked":
         warnings.append("Preflight verdict is blocked")
+    if role == "design":
+        phase = data.get("phase")
+        verdict = data.get("verdict")
+        proposals = data.get("proposals")
+        objections = data.get("objections")
+        if phase == "independent_ideation":
+            if verdict != "independent_proposal":
+                warnings.append("Design independent_ideation should use verdict='independent_proposal'")
+            if not proposals:
+                warnings.append("Design independent_ideation returned no proposals")
+        elif phase in ("cross_examination", "convergence") and verdict == "independent_proposal":
+            warnings.append(f"Design {phase} cannot use verdict='independent_proposal'")
+        if verdict == "high_risk" and not objections:
+            warnings.append("Design verdict is high_risk with no objections")
+        if verdict == "needs_revision" and not objections and not proposals:
+            warnings.append("Design verdict is needs_revision with neither objections nor proposals")
     return warnings
 
 

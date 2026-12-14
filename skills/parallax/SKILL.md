@@ -2,18 +2,19 @@
 name: parallax
 description: >-
   Dual-brain collaboration between Antigravity (architect, orchestrator, and
-  independent reviewer) and OpenAI Codex CLI (principal engineer and adversarial
-  stress-tester). Use when the user invokes /parallax or asks to use Parallax,
-  dual-brain collaboration, have Codex write code while you review, stress-test
-  a design with Codex, or configure/diagnose the Parallax Codex integration.
-  Do not trigger on ordinary single-agent requests.
+  independent reviewer) and OpenAI Codex CLI (principal engineer, independent
+  co-designer, and adversarial stress-tester). Use when the user invokes
+  /parallax or asks to use Parallax, dual-brain collaboration, have Codex write
+  code while you review, co-design or stress-test a design with Codex, or
+  configure/diagnose the Parallax Codex integration. Do not trigger on ordinary
+  single-agent requests.
 ---
 
 # Parallax — Dual-Brain Collaboration Protocol
 
 **Parallax** pairs two complementary models from distinct vantage points:
 - **Antigravity (you, using the active session model as-is)**: Architect, orchestrator, human-facing writer, and independent reviewer.
-- **OpenAI Codex CLI (configurable GPT model & reasoning effort)**: Principal engineer for all production/test code, and read-only adversarial stress-tester.
+- **OpenAI Codex CLI (configurable GPT model & reasoning effort)**: Principal engineer for all production/test code, independent read-only co-designer, and adversarial stress-tester.
 
 Always communicate with the user in the user's own language.
 
@@ -65,7 +66,7 @@ On **every turn** while Parallax is invoked or active, evaluate in strict priori
 
 | Category | Mode | Reference to Read |
 | :--- | :--- | :--- |
-| **Read-Only** | **`Design`** — dialectical co-design & stress-testing | [references/modes.md](./references/modes.md) |
+| **Read-Only** | **`Design`** — double-blind co-design, innovation & stress-testing | [references/modes.md](./references/modes.md) |
 | **Read-Only** | **`Review`** — independent dual-perspective audit | [references/modes.md](./references/modes.md) |
 | **Read-Only → Write** | **`Debug`** — defaults to read-only `Diagnose`; switches to `Fix` only when authorized | [references/modes.md](./references/modes.md) |
 | **Write** | **`Quick`** — lightweight single-loop dev (Spec → Codex → Audit) | [references/modes.md](./references/modes.md) |

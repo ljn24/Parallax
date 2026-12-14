@@ -1,12 +1,54 @@
 {
   "type": "object",
   "properties": {
+    "phase": {
+      "type": "string",
+      "enum": ["independent_ideation", "cross_examination", "convergence"]
+    },
     "verdict": {
       "type": "string",
-      "enum": ["sound", "needs_revision", "high_risk"]
+      "enum": ["independent_proposal", "sound", "needs_revision", "high_risk"]
     },
     "summary": {
       "type": "string"
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "independent_design",
+              "additive_innovation",
+              "alternative_paradigm",
+              "hybrid_fusion",
+              "simplification"
+            ]
+          },
+          "rationale": { "type": "string" },
+          "mechanism": { "type": "string" },
+          "expected_upside": { "type": "string" },
+          "tradeoffs_or_risks": { "type": "string" },
+          "evidence_or_grounding": { "type": "string" },
+          "validation_probe": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "rationale",
+          "mechanism",
+          "expected_upside",
+          "tradeoffs_or_risks",
+          "evidence_or_grounding",
+          "validation_probe"
+        ],
+        "additionalProperties": false
+      }
     },
     "strongest_elements": {
       "type": "array",
@@ -45,19 +87,17 @@
     "recommended_experiments": {
       "type": "array",
       "items": { "type": "string" }
-    },
-    "alternative_approach": {
-      "type": ["string", "null"]
     }
   },
   "required": [
+    "phase",
     "verdict",
     "summary",
+    "proposals",
     "strongest_elements",
     "objections",
     "blind_spots",
-    "recommended_experiments",
-    "alternative_approach"
+    "recommended_experiments"
   ],
   "additionalProperties": false
 }

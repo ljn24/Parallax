@@ -399,6 +399,38 @@ class TestRunContracts(BridgeTestCase):
             saved = self.state / (meta["run_id"] + ".meta.json")
             self.assertEqual(json.loads(saved.read_text(encoding="utf-8")), meta)
 
+    def test_design_multi_round_envelope_and_semantics(self):
+        proposal = dict(
+            id="P1", title="Two-tier cache", kind="independent_design",
+            rationale="Decouples hot reads from invalidation fanout",
+            mechanism="Local L1 LRU backed by versioned Redis L2",
+            expected_upside="Cuts p99 read latency by >60%",
+            tradeoffs_or_risks="Stale reads up to TTL window",
+            evidence_or_grounding="Observed hot-key skew in gateway router",
+            validation_probe="Replay 10k production read traces in dry-run",
+        )
+        round1 = dict(
+            phase="independent_ideation", verdict="independent_proposal",
+            summary="Independent two-tier cache design", proposals=[proposal],
+            strongest_elements=[], objections=[],
+            blind_spots=["Write burst distribution"], recommended_experiments=["Trace replay"],
+        )
+        self.execute.return_value = (0, 0.2, self.parsed, json.dumps(round1))
+        meta1 = self.turn("run", "--role", "design", "--prompt", "neutral brief", "--run-id", "d1")
+        self.assertTrue(meta1["output_valid"])
+        self.assertTrue(meta1["gates_passed"])
+        self.assertEqual(meta1["task_status"], "independent_proposal")
+        self.assertEqual(meta1["sandbox"], "read-only")
+
+        hollow_round2 = dict(round1, phase="cross_examination", verdict="high_risk", proposals=[])
+        self.execute.return_value = (0, 0.2, self.parsed, json.dumps(hollow_round2))
+        meta2 = self.turn("run", "--role", "design", "--session-id", meta1["thread_id"],
+                          "--prompt", "round 2", "--run-id", "d2")
+        self.assertTrue(meta2["output_valid"])
+        self.assertFalse(meta2["gates_passed"])
+        self.assertEqual(meta2["task_status"], "high_risk")
+        self.assertIn("high_risk", " ".join(meta2["semantic_warnings"]))
+
     def test_smoke_exact_output_and_inherited_effort(self):
         good = {"status": "ok", "echo": "parallax_ready"}
         for rc, data, expected in [(0, good, 0), (0, dict(good, echo="wrong"), 1),
@@ -525,6 +557,58 @@ class TestValidation(unittest.TestCase):
         for field in ("reproduced", "confirmed_root_cause", "regression_test", "verification_passed"):
             self.assertIn(field, " ".join(check("debug", {**data, field: False})))
         self.assertEqual(check("execute", []), [])
+
+    def test_design_schema_and_semantics(self):
+        validate = codex_bridge.validate_json_schema
+        check = codex_bridge.check_role_semantics
+        schema = json.loads((SCHEMAS_DIR / "design.schema.json").read_text(encoding="utf-8"))
+        proposal = dict(
+            id="P1", title="Event-sourced ledger", kind="independent_design",
+            rationale="Avoids dual-write races", mechanism="Append-only log with projection",
+            expected_upside="Deterministic replay", tradeoffs_or_risks="Projection lag",
+            evidence_or_grounding="Existing write handlers mutate two tables",
+            validation_probe="Benchmark replay throughput on 100k events",
+        )
+        objection = dict(
+            id="O1", severity="major", claim="Projection lag breaks read-your-writes",
+            evidence="Checkout immediately queries order status", impact="Transient 404 after POST",
+            mitigation_or_probe="Return version token and wait for projection watermark",
+        )
+        r1 = dict(
+            phase="independent_ideation", verdict="independent_proposal", summary="Round 1",
+            proposals=[proposal], strongest_elements=[], objections=[],
+            blind_spots=["Retention window"], recommended_experiments=["Replay bench"],
+        )
+        self.assertEqual(validate(r1, schema), [])
+        self.assertEqual(check("design", r1), [])
+
+        r2 = dict(
+            phase="cross_examination", verdict="needs_revision", summary="Round 2",
+            proposals=[dict(proposal, id="P2", kind="hybrid_fusion")],
+            strongest_elements=["Clean API boundary"], objections=[objection],
+            blind_spots=[], recommended_experiments=[],
+        )
+        self.assertEqual(validate(r2, schema), [])
+        self.assertEqual(check("design", r2), [])
+        self.assertEqual(check("design", dict(r2, phase="convergence", verdict="sound",
+                                              proposals=[], objections=[])), [])
+        self.assertEqual(check("design", dict(r2, phase="convergence", verdict="needs_revision",
+                                              objections=[])), [])
+
+        self.assertTrue(validate(dict(r1, phase="unknown"), schema))
+        self.assertTrue(validate(dict(r1, proposals=[dict(proposal, kind="bogus")]), schema))
+        self.assertTrue(validate(dict(r1, extra=1), schema))
+
+        self.assertIn("no proposals", " ".join(check("design", dict(r1, proposals=[]))))
+        self.assertIn("independent_proposal", " ".join(check("design", dict(r1, verdict="sound"))))
+        for phase in ("cross_examination", "convergence"):
+            self.assertIn("independent_proposal", " ".join(
+                check("design", dict(r2, phase=phase, verdict="independent_proposal"))
+            ))
+        self.assertIn("high_risk", " ".join(check("design", dict(r2, verdict="high_risk", objections=[]))))
+        self.assertIn("needs_revision", " ".join(
+            check("design", dict(r2, verdict="needs_revision", proposals=[], objections=[]))
+        ))
 
 
 class TestDiscovery(BridgeTestCase):

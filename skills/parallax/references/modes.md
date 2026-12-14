@@ -1,6 +1,6 @@
 # Parallax Five Collaboration Modes
 
-All five modes enforce **strict role separation** (Antigravity architects, directs, writes human-facing docs, and independently reviews; Codex CLI writes all engineering code and conducts read-only stress-tests) and **zero repository pollution** (all prompts, logs, and structured outputs stay in `--state-dir`).
+All five modes enforce **strict role separation** (Antigravity architects, directs, writes human-facing docs, and independently reviews; Codex CLI writes all engineering code and serves as an independent read-only co-designer and stress-tester) and **zero repository pollution** (all prompts, logs, and structured outputs stay in `--state-dir`).
 
 ## Mode Matrix & Auto-Routing Signals
 
@@ -19,40 +19,61 @@ Once Parallax is active in a conversation, **re-evaluate intent on every user me
 2. **Design acceptance ≠ Write authorization**: Saying *"Looks great"* or *"Approved, what about edge case Y?"* accepts or refines the design while staying **read-only**. Switch to `Quick` or `Milestone` **only** when the user gives clear implementation intent (*"Start implementing"*, *"Execute M1–M3"*, *"Go ahead and code this"*). If ambiguous, confirm before writing.
 3. **Announce switches cleanly**: Whenever automatically switching modes (e.g., `Design` → `Milestone`, `Quick` → `Review`, `Milestone` → `Debug / Diagnose`), state the new mode in one concise line before dispatching.
 4. **Thread Lifecycle (Reuse Inside a Subtask, Fresh Across Subtasks)**:
-   - **Reuse (`--session-id <thread_id>`)** across consecutive turns of the same subtask: `Design` Round 1 → Round 2 → immediately authorized `Quick` or `M1`; `Milestone M(k)` `Preflight` → `Execute` → revision/cleanup; `Debug / Diagnose` → authorized `Debug / Fix`; immediate follow-up refactor on just-written code. Because `codex_bridge.py` places `--sandbox` before `resume`, resuming a durable `read-only` thread into `workspace-write` upgrades permissions cleanly.
+   - **Reuse (`--session-id <thread_id>`)** across consecutive turns of the same subtask: `Design` Round 1 (Independent Ideation) → Round 2 (Cross-Pollination) → conditional Round 3 (Convergence) → immediately authorized `Quick` or `M1`; `Milestone M(k)` `Preflight` → `Execute` → revision/cleanup; `Debug / Diagnose` → authorized `Debug / Fix`; immediate follow-up refactor on just-written code. Because `codex_bridge.py` places `--sandbox` before `resume`, resuming a durable `read-only` thread into `workspace-write` upgrades permissions cleanly.
    - **Start a fresh thread** once a subtask or milestone is approved and closed (or when switching to an unrelated module), including a concise Antigravity handoff summary (frozen decisions, completed changes, key files, invariants) at the top of the prompt.
    - **Never reuse for `Review`**: `Review` always runs `--ephemeral` for fresh, unbiased eyes.
 
 ## Complementary Temperament Protocol
 
-- **Counterbalancing optimistic planning (for Codex)**: Instruct Codex to inspect real code/data/constraints and challenge hidden assumptions, mathematical edge cases, failure modes, and integration risks—**with concrete evidence**.
+- **Breaking anchoring & unlocking dual-brain creativity (for `Design`)**: Default to **double-blind independent ideation** so neither model anchors the other before generating ideas. Treat Codex as an equal co-architect / co-researcher—not merely a critic—and make structured `proposals` first-class alongside `objections`.
+- **Counterbalancing optimistic planning (for Codex & Gemini)**: Every `proposal` in `design.schema.json` requires `mechanism`, `evidence_or_grounding`, `tradeoffs_or_risks`, and `validation_probe` (no hand-wavy castles in the air), and during cross-examination Codex must inspect real code/data/constraints to challenge hidden assumptions, mathematical edge cases, failure modes, and integration risks—**with concrete evidence**.
 - **Counterbalancing defensive inertia (for Codex & Gemini)**:
-  - In `Design` (`design.schema.json`), every objection requires `evidence` and `mitigation_or_probe`; in `Preflight` (`preflight.schema.json`), every issue requires `evidence` and `proposed_adjustment`. Hollow vetoes without a minimal test or alternative are invalid.
+  - In `Design` (`design.schema.json`), every objection requires `evidence` and `mitigation_or_probe`, and `high_risk` / `needs_revision` verdicts cannot be hollow; in `Preflight` (`preflight.schema.json`), every issue requires `evidence` and `proposed_adjustment`. Hollow vetoes without a minimal test or alternative are invalid.
   - In `Quick`, `Milestone`, and `Debug / Fix` audits, explicitly check that Codex did **not** mask root causes behind overly defensive `try/except`, silent fallbacks, weakened assertions, or dead compatibility shims.
 
 ---
 
-## Mode 1: `Design` (Read-Only Dialectical Co-Design)
+## Mode 1: `Design` (Read-Only Double-Blind Co-Design & Multi-Round Convergence)
 
-**Goal**: Produce a high-ceiling yet battle-tested design or research plan without modifying repository files.
+**Goal**: Produce a high-ceiling, genuinely dual-brain-originated yet battle-tested design or research plan without modifying repository files.
 
-1. **Thesis (Antigravity)**:
-   - Explore the workspace (read-only) as needed.
-   - Draft a clear architectural or methodological proposal: goals, key innovations/approaches, explicit assumptions, interfaces, risks, and success criteria.
-   - Respect any user preference on boldness vs conservatism (e.g., "maximize research novelty/performance" vs "minimize production risk").
-2. **Antithesis (Codex CLI — `read-only`, durable thread)**:
-   - Write the proposal + concrete questions to `<state-dir>/design_prompt.md`.
-   - Dispatch without `--ephemeral` so follow-up design rounds or an immediately authorized implementation can reuse the warm codebase context:
+**Default Protocol (Double-Blind Independent Ideation — minimum 2 rounds, up to 3 rounds)**:
+
+1. **Round 1 — Double-Blind Independent Ideation (`phase: "independent_ideation"`, `read-only`, durable thread)**:
+   - Explore the workspace (read-only) as needed to ground constraints and existing interfaces.
+   - Write a strictly **solution-neutral Problem Brief** to `<state-dir>/design_brief.md`: user goals, hard constraints, codebase/data facts, evaluation criteria, open questions, and the user's boldness vs. conservatism preference (e.g., *"maximize research novelty/performance"* vs. *"minimize production risk"*). **Include zero Antigravity solution sketches, preferred architectures, or leading hints** so Codex is completely unanchored.
+   - Commit **Antigravity's own independent proposal** to `<state-dir>/antigravity_proposal.md` **before reading Codex's Round 1 output** (goals, core innovations/approaches, explicit assumptions, interfaces, risks, and success criteria) so Antigravity is equally unanchored.
+   - Dispatch Codex with **only** `<state-dir>/design_brief.md` (omit `--ephemeral` so Round 2/3 and immediately authorized implementation reuse the warm thread):
      ```text
      <python> "<skill_dir>/scripts/codex_bridge.py" run \
        --role design --cwd "<workspace>" --state-dir "<state-dir>" \
-       --prompt-file "<state-dir>/design_prompt.md"
+       --prompt-file "<state-dir>/design_brief.md"
      ```
-   - Codex reads files/runs read-only checks and returns `design.schema.json`.
-   - For an optional Round 2 (max 2 rounds), resume the same durable thread (`--session-id <thread_id>`) with your point-by-point responses.
-3. **Synthesis (Antigravity)**:
-   - Evaluate every Codex objection independently: mark each **Accepted**, **Accepted with Revision**, or **Rejected (with rationale)**.
-   - Deliver the final synthesized plan as a clean **Antigravity Artifact** (or concise reply for short designs).
+   - Instruct Codex in `<state-dir>/design_brief.md` to inspect the workspace read-only as an independent co-architect/co-researcher, return `design.schema.json` with `phase: "independent_ideation"` and `verdict: "independent_proposal"`, and put its own concrete primary design and/or bold innovative ideas in `proposals` (with `kind: "independent_design"`, `"additive_innovation"`, `"alternative_paradigm"`, or `"simplification"`), plus key unknowns in `blind_spots` and validation probes in `recommended_experiments`.
+2. **Round 2 — Cross-Pollination & Dialectical Stress-Test (`phase: "cross_examination"`, mandatory in default mode; resume `--session-id <thread_id>`)**:
+   - Inspect Codex's Round 1 `proposals`, `blind_spots`, and `recommended_experiments`, and compare them against `<state-dir>/antigravity_proposal.md`.
+   - Write `<state-dir>/design_round2_prompt.md` containing:
+     1. Antigravity's independent Round 1 proposal (verbatim or faithfully summarized from `antigravity_proposal.md`),
+     2. Antigravity's candid cross-evaluation of Codex's Round 1 proposals (which ideas to adopt, where gaps/risks lie, and candidate **hybrid fusions** combining the best of both tracks),
+     3. Concrete architectural tensions and open questions to resolve.
+   - Resume the exact durable Codex thread (`--session-id <thread_id>`) with `--role design`:
+     ```text
+     <python> "<skill_dir>/scripts/codex_bridge.py" run \
+       --role design --session-id "<thread_id>" --cwd "<workspace>" --state-dir "<state-dir>" \
+       --prompt-file "<state-dir>/design_round2_prompt.md"
+     ```
+   - Instruct Codex to return `phase: "cross_examination"` with an evaluative `verdict` (`"sound"`, `"needs_revision"`, or `"high_risk"`), evidence-backed `objections` against Antigravity's proposal or the candidate hybrid, **and** any cross-pollinated / ceiling-raising `proposals` (`"hybrid_fusion"`, `"additive_innovation"`, `"alternative_paradigm"`, or `"simplification"`) sparked by seeing both designs together.
+3. **Round 3 — Convergence Pass (`phase: "convergence"`, conditional; max 3 rounds per user request; resume `--session-id <thread_id>`)**:
+   - **Auto-trigger Round 3** if Round 2 returned `verdict == "high_risk"`, left unresolved `critical`/`major` objections, or sparked a materially new hybrid architecture that has not yet been stress-tested.
+   - **Skip Round 3** if Round 2 converged cleanly (`verdict == "sound"` with no unresolved `critical`/`major` tensions).
+   - When triggered, write Antigravity's candidate converged design + point-by-point responses to `<state-dir>/design_round3_prompt.md` and resume `--session-id <thread_id>` with `--role design` (`phase: "convergence"`).
+   - **Circuit breaker (max 3 rounds)**: If genuine architectural trade-offs remain unresolved after Round 3, do not force false consensus—present the competing options, evidence, and decisive probes clearly to the user to decide.
+4. **Exception — User-Supplied Existing Draft**:
+   - Only when the user explicitly provides an existing plan/RFC/spec and asks to critique or refine *that* draft, you may start directly at `phase: "cross_examination"` (still explicitly instructing Codex to contribute **both** `objections` **and** ceiling-raising `proposals`, plus a conditional Round 2 convergence pass if needed).
+5. **Synthesis & Idea Attribution (Antigravity)**:
+   - Evaluate every Codex **`proposal`** independently: mark each **Adopted into Core Plan**, **Merged as Hybrid**, **Kept as Experimental Branch**, or **Not Adopted (with rationale)**.
+   - Evaluate every Codex **`objection`** independently: mark each **Accepted**, **Accepted with Revision**, or **Rejected (with rationale)**.
+   - Deliver the final synthesized plan as a clean **Antigravity Artifact** (or concise reply for short designs), transparently noting **Idea Provenance** (Antigravity-originated, Codex-originated, and Cross-Pollinated/Hybrid), resolved tensions, residual trade-offs, and validation experiments.
    - **Read-Only Exit**: Freeze the approved plan into `<state-dir>/CONTRACT.md` when accepted, and **wait for explicit user authorization** before promoting to `Quick` or `Milestone`.
 
 ---

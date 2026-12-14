@@ -25,7 +25,7 @@ In astronomy, **parallax** measures true depth by observing the same object from
 
 **Parallax** turns those complementary temperaments into a structured Antigravity plugin:
 - **Antigravity (Gemini — follows your active session model)**: Architect, orchestrator, human-facing writer, and independent reviewer.
-- **OpenAI Codex CLI (GPT — configurable model & reasoning effort)**: Principal engineer for all production/test code, and read-only adversarial stress-tester.
+- **OpenAI Codex CLI (GPT — configurable model & reasoning effort)**: Principal engineer for all production/test code, independent read-only co-designer, and adversarial stress-tester.
 
 ### Key Highlights
 
@@ -44,7 +44,7 @@ You do not need to memorize mode names—`/parallax <your request>` automaticall
 
 | Category | Mode | What Happens | Best For |
 | :--- | :--- | :--- | :--- |
-| **Read-Only** | **`Design`** | Antigravity proposes → Codex (`read-only`) stress-tests with evidence & required mitigations → Antigravity synthesizes | New architectures, RFCs, research/experiment plans, tech trade-offs |
+| **Read-Only** | **`Design`** | Default **double-blind independent ideation** (both brains ideate unanchored from a neutral brief) → mandatory Round 2 cross-pollination & stress-test (`proposals` + evidence-backed `objections`) → conditional Round 3 convergence → Antigravity synthesis with idea attribution | New architectures, RFCs, research/experiment plans, tech trade-offs |
 | **Read-Only** | **`Review`** | Independent audit (native `codex review` or structured `read-only` audit + Antigravity review) → cross-triangulated report | Pre-merge PR review, uncommitted diff checks, data-leakage audits |
 | **Read-Only → Write** | **`Debug`** | Defaults to **`Diagnose` (`read-only`)** with 2–4 competing hypotheses; switches to **`Fix` (`workspace-write`)** + regression test only when authorized | Hard bugs, training divergence, flaky tests, performance bottlenecks |
 | **Write** | **`Quick`** | Antigravity writes crisp spec → Codex implements & self-tests → Antigravity audits full delta & gates (max 3 rounds) | Scoped features, utility scripts, refactors, adding unit tests |
