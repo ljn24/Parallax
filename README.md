@@ -33,7 +33,7 @@ In astronomy, **parallax** measures true depth by observing the same object from
 - **Sticky Multi-Turn Auto-Routing**: Activate once in a conversation and Parallax re-evaluates intent on every turn—answering pure Q&A locally without waking Codex, auto-switching across modes when appropriate, and strictly guarding the **Read-Only → Write** boundary.
 - **Strict Role Separation**: Codex writes and tests engineering code; Antigravity designs, audits staged/unstaged/untracked diffs independently, and writes human-facing Artifacts/docs.
 - **Zero Repository Pollution**: Prompts, JSONL logs, structured schema outputs, and bridge-managed `STATE.json` stay strictly inside Antigravity's scratch directory (enforced programmatically—in-repo `--state-dir` is rejected).
-- **Deep Native Codex CLI Integration**: Uses `--output-schema` (5 strict JSON Schemas + built-in schema & semantic validation), workspace-bound `codex exec resume`, native `codex exec review`, `codex debug models`, and version-aware `codex doctor`.
+- **Deep Native Codex CLI Integration**: Uses `--output-schema` (5 strict JSON Schemas + built-in schema & semantic validation), subtask-scoped `codex exec resume` (warm thread reuse within each subtask, fresh threads with concise handoff summaries across subtasks, and `--ephemeral` fresh-eyes `Review`), native `codex exec review`, `codex debug models`, and version-aware `codex doctor`.
 - **Cross-Platform & Zero Dependencies**: Pure Python 3.8+ standard library working across **Windows, macOS, and Linux**, with custom/OSS provider support and automated `/parallax init` setup.
 
 ---

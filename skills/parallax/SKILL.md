@@ -83,9 +83,13 @@ Before the first Codex dispatch in a conversation (unless the user explicitly in
    - **`ready: true`**: Proceed immediately. If `parallax_config.exists` is `false`, seamlessly inherit Codex CLI's own defaults and mention the active model/effort briefly (noting `/parallax config` can customize it anytime).
    - **`ready: false`**: **Do not silently install or upgrade global packages during an ordinary task turn.** Report the exact blocker (`INSTALL_CODEX`, `UPDATE_CODEX`, `LOGIN_REQUIRED`, `NETWORK_UNREACHABLE`) and read [references/setup.md](./references/setup.md) to ask the user before running automated remediation (`init` / `update`) or guiding login.
 
-## Step 2: Execute Mode Loop, Verify Gates & Recover Across Compaction
+## Step 2: Execute Mode Loop, Thread Lifecycle & Compaction Recovery
 
 1. Pass `--state-dir "<Artifact Directory Path>/scratch/parallax"` on every `run`, `review`, and `smoke` call. The bridge automatically maintains `<state-dir>/STATE.json` (recording `threads`, workspace bindings, durability, and run history) and blocks duplicate `--run-id` collisions.
-2. For `run` commands, write prompts to UTF-8 (no BOM) files inside `--state-dir` and pass `--prompt-file`. *(Exception: native `codex_bridge.py review --uncommitted|--base|--commit` does not accept a custom prompt—see [references/modes.md](./references/modes.md).)*
-3. Always inspect the bridge's separated verification envelope: `process_ok`, `output_valid`, `task_status`, `semantic_warnings`, and `gates_passed`—never treat exit code `0` alone as engineering approval.
-4. **After `/compact` or resuming a long session**: run `codex_bridge.py state show --state-dir "<state-dir>"` and re-read `<state-dir>/CONTRACT.md` (if present) before dispatching any follow-up turn.
+2. **Thread Lifecycle (Subtask Reuse + Clean Boundaries)**:
+   - Keep `Design`, `Preflight`, `Quick`, `Milestone`, and `Debug` threads **durable** (omit `--ephemeral`) and reuse `--session-id <thread_id>` throughout the same subtask or immediate follow-up (`Design` → authorized implementation, `Preflight` → `Execute` → revision/cleanup, `Debug / Diagnose` → `Debug / Fix`).
+   - Start a **fresh thread** once a subtask or milestone is approved and closed (or when switching to an unrelated task), passing a concise Antigravity handoff summary (frozen decisions, completed work, key files, invariants) so context stays sharp without losing memory.
+   - Keep `Review` strictly fresh (`--ephemeral`) to preserve unbiased independent auditing.
+3. For `run` commands, write prompts to UTF-8 (no BOM) files inside `--state-dir` and pass `--prompt-file`. *(Exception: native `codex_bridge.py review --uncommitted|--base|--commit` does not accept a custom prompt—see [references/modes.md](./references/modes.md).)*
+4. Always inspect the bridge's separated verification envelope: `process_ok`, `output_valid`, `task_status`, `semantic_warnings`, and `gates_passed`—never treat exit code `0` alone as engineering approval.
+5. **After `/compact` or resuming a long session**: run `codex_bridge.py state show --state-dir "<state-dir>"` and re-read `<state-dir>/CONTRACT.md` (if present) before dispatching any follow-up turn.

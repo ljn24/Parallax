@@ -65,7 +65,7 @@ Be transparent about what is enforced in code vs. by the orchestrating protocol:
 
 ### Programmatically Enforced by `codex_bridge.py`
 1. **Read-Only Sandbox Lock**: `design`, `preflight`, `review` roles and native `review` always enforce `read-only` sandboxing regardless of `sandbox_write` or `~/.codex/config.toml`.
-2. **Workspace-Bound Resume**: `codex exec -C <cwd> --sandbox <mode> resume <session_id>` places workspace/sandbox flags before `resume`, and `cmd_run` validates `session_id` against the recorded `workspace` and `resumable` flag in `STATE.json`—blocking cross-repo resume and ephemeral-thread resume.
+2. **Workspace-Bound Resume & Sandbox Upgrades**: `codex exec -C <cwd> --sandbox <mode> resume <session_id>` places workspace and sandbox flags before `resume`, allowing durable `read-only` threads (`Design`, `Preflight`, `Debug / Diagnose`) to resume cleanly into `workspace-write` once authorized, while `cmd_run` validates `session_id` against `STATE.json` to block cross-repo and ephemeral-thread resumes.
 3. **Incompatible Flag Rejection**: Rejects `--ephemeral + --session-id`, `--worktree + --ephemeral`, `--worktree + --session-id`, and native `review` target flags combined with custom prompts or `--title` without `--commit`.
 4. **In-Repo State & Collision Blocking**: Rejects `--state-dir` inside `--cwd` and refuses duplicate `--run-id` overwrites.
 5. **Separated Verification & Semantic Checks**: Emits distinct `process_ok`, `output_valid`, `schema_errors`, `task_status`, `semantic_warnings`, and `gates_passed` fields.

@@ -33,7 +33,7 @@
 - **整场粘性 + 每轮自动模式识别**：激活一次后，后续每轮自动识别该停留在当前模式、跨模式切换（如 `Design` → `Milestone` → `Review`），还是由 Antigravity **本地秒回纯追问**（不浪费 Codex 调用），并严守**只读 → 写代码授权边界**。
 - **严格分工制衡**：所有工程/测试代码均由 Codex CLI 编写与自测；Antigravity 独立审阅未暂存、已暂存与新增未跟踪文件的完整增量，并撰写面向人类的方案/审计报告。
 - **硬保障零仓库污染**：全部 Prompt、JSONL 日志、结构化回包和桥接器自动维护的 `STATE.json` 均存在 Antigravity 会话临时目录中（桥接器程序化拒绝落在目标仓库内的 `--state-dir`）。
-- **深度原生 Codex CLI 能力**：支持 `--output-schema`（5 套严格 JSON Schema + 内置 Schema 与语义一致性校验）、工作区绑定防跨仓 `codex exec resume`、原生 `codex exec review`、`codex debug models` 与版本自适应 `codex doctor`。
+- **深度原生 Codex CLI 能力**：支持 `--output-schema`（5 套严格 JSON Schema + 内置 Schema 与语义一致性校验）、按子任务边界复用的工作区绑定 `codex exec resume`（子任务内热续接免重读、子任务闭环后带精炼交接摘要切新、`Review` 保持 `--ephemeral` 独立盲审）、原生 `codex exec review`、`codex debug models` 与版本自适应 `codex doctor`。
 - **跨平台纯标准库零依赖**：桥接器 `codex_bridge.py` 100% 基于 Python 3.8+ 标准库，支持 **Windows / macOS / Linux**，兼容自定义/本地 OSS Provider，并提供 `/parallax init` 自动化初始化。
 
 ---
